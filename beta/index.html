@@ -10,7 +10,7 @@
 <meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<script>try{var t=localStorage.getItem("zg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("navi_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Cpath d='M9 21l5-6 4 3 5-7' fill='none' stroke='%2334D399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -208,9 +208,11 @@ main:focus{outline:none}
 .faq p{margin:0;padding:0 18px 16px;color:var(--ink2);line-height:1.55}
 </style>
 <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
-</style>
 <style id="scalper-style">
-.chip b{white-space:nowrap}\n.res-chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:32px;font-size:.82rem;color:var(--ink2);margin-top:6px}
+.chip b{white-space:nowrap}
+.chips-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}.chips-row .chip{margin-bottom:0}
+.backhome{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
+.res-chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:32px;font-size:.82rem;color:var(--ink2);margin-top:6px}
 .res{padding:32px;border-radius:20px}
 .res-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
 .res-head h3{font-size:1.25rem}
@@ -266,7 +268,7 @@ main:focus{outline:none}
 <main id="top" tabindex="-1">
 <section class="first hero">
   <div class="wrap">
-    <span class="chip"><b>Private beta</b> Educational only, not financial advice</span>
+    <div class="chips-row"><span class="chip"><b>Private beta</b> Educational only, not financial advice</span><span class="chip"><b>Sample data</b> Not live</span></div>
     <h1>Premarket noise in.<br><span class="acc">Clear levels out.</span></h1>
     <p class="lede" style="margin-top:22px">For gap traders: dozens of gappers, one hour to the bell. NAVI's rules pick the names, Claude and Codex each check the catalyst, and every 30 minutes Telegram flags new breakouts with levels and a stop reference.</p>
     <div class="cta-row"><a class="btn join" href="#">Invites soon</a><a class="btn ghost" href="#day">See how it works</a></div>
@@ -347,7 +349,7 @@ main:focus{outline:none}
 <section id="results" aria-labelledby="results-h">
   <div class="wrap">
     <div class="sec-head reveal" style="max-width:760px"><span class="eyebrow">Results</span><h2 id="results-h">NAVI Scalper results</h2>
-      <p class="lede" style="font-size:1.125rem">NAVI Scalper results cover all trades from the Premarket scan list, not two separate lists. Results come from paper and demo accounts, and every trade is counted, including stops and misses.</p>
+      <p class="lede" style="font-size:1.125rem">NAVI Scalper results cover all trades from the Premarket scan list, not two separate lists. Once live, results will come from paper and demo accounts, and every trade will be counted, including stops and misses.</p>
       <span class="res-chip">Educational only, not advice</span></div>
     <div class="card res reveal" id="scalper-card" data-source="sample" aria-labelledby="res-title">
       <div class="res-head"><h3 id="res-title">NAVI Scalper results so far</h3><span class="res-sample" id="res-sample">Sample data</span></div>
@@ -375,7 +377,7 @@ main:focus{outline:none}
       </div>
       <noscript><p class="muted small" style="margin:16px 0 0">The sample card above needs JavaScript to draw the chart. Sample totals: 5 days, 35 trades, 19 wins, 16 losses, +0.37% added, not compounded.</p></noscript>
     </div>
-    <p class="res-foot reveal">Growth is booked results divided by the day's starting equity, added day by day, not compounded, before fees. Paper account. Sample figures, not a promise. Past or simulated results do not predict future results. Educational only, not advice.</p>
+    <p class="res-foot reveal">Growth is booked results divided by the day's starting equity, added day by day, not compounded, before fees. The sample card above is a sample paper account. Sample figures, not a promise. Past or simulated results do not predict future results. Educational only, not advice.</p>
   </div>
 </section>
 
@@ -469,7 +471,7 @@ main:focus{outline:none}
   </div>
 </section>
 </main>
-<footer><div class="wrap mfoot"><span>NAVI Trader Agent Beta. A Zuuro HQ product.</span><span>Zuuro HQ. All Rights Reserved | ZuuroHQ</span><span>Paper and demo accounts. Educational only, not investment advice. This page asks search engines not to index it.</span></div></footer>
+<footer><div class="wrap mfoot"><a class="backhome" href="../">Back to preview home</a><span>NAVI Trader Agent Beta. A Zuuro HQ product.</span><span>Zuuro HQ. All Rights Reserved | ZuuroHQ</span><span>Paper and demo accounts. Educational only, not investment advice. This page asks search engines not to index it.</span></div></footer>
 
 <script>
 (function(){
@@ -479,8 +481,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 
 /* theme */
-var root=document.documentElement,saved=store("zg-theme");if(saved)root.setAttribute("data-theme",saved);
-$("#theme").addEventListener("click",function(){var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);var n=dark?"light":"dark";root.setAttribute("data-theme",n);store("zg-theme",n)});
+var root=document.documentElement,saved=store("navi_theme");if(saved)root.setAttribute("data-theme",saved);
+$("#theme").addEventListener("click",function(){var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);var n=dark?"light":"dark";root.setAttribute("data-theme",n);store("navi_theme",n)});
 
 /* progress + active nav + reveal */
 var prog=$("#progress");addEventListener("scroll",function(){var h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
@@ -521,7 +523,6 @@ function rep(i){$$("button",rs).forEach(function(b,j){b.setAttribute("aria-selec
 rep(0);
 
 /* alerts */
-var CH="https://www.tradingview.com/chart/?symbol=";
 var AL={
  hit:{html:function(){return '<button class="hs" data-k="0">🎯 <b>NAVI Trigger</b> · FROG · 10:35 ET</button><br>'+
   '<button class="hs" data-k="1"><b>FROG</b> $98.20 · Earnings · RVOL 2.9</button>'+

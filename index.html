@@ -8,6 +8,7 @@
 <meta name="referrer" content="no-referrer">
 <title>NAVI Premarket Preview</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("navi_theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>
 :root{--bg:#FAFAF8;--surface:#FFFFFF;--ink:#0E0E10;--ink2:#55555C;--line:#E8E6E1;--accent:#0B7A5C;--sel-bg:#0E0E10;--sel-ink:#FAFAF8;--warn:#9A5B00;--warn-soft:#FBF1DC;--sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B0C0D;--surface:#131517;--ink:#F2F2F0;--ink2:#A1A1A8;--line:#25272B;--accent:#34D399;--sel-bg:#F2F2F0;--sel-ink:#0B0C0D;--warn:#F5B84B;--warn-soft:#2A2110}}
@@ -28,10 +29,18 @@ h1{margin:16px 0 0;font-size:clamp(2rem,6vw,2.75rem);line-height:1.1;font-weight
 .btn.pri span{color:inherit;opacity:.8}
 .disc{margin-top:32px;color:var(--ink2);font-size:.9rem}
 footer{max-width:720px;margin:0 auto;padding:20px;border-top:1px solid var(--line);color:var(--ink2);font-size:.85rem}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;font-weight:600}
+.skip:focus{top:8px}
+.top{max-width:720px;margin:0 auto;padding:12px 20px 0;display:flex;justify-content:flex-end}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--ink);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:15px}
+.theme:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main{padding-top:16px}
 </style>
 </head>
 <body>
-<main>
+<a class="skip" href="#top">Skip to content</a>
+<div class="top"><button class="theme" id="theme" type="button" aria-label="Toggle light and dark theme"><span aria-hidden="true">&#9680;</span></button></div>
+<main id="top" tabindex="-1">
   <span class="label">Sample data, not live</span>
   <h1>NAVI Premarket Preview</h1>
   <p class="lede">Two preview pages built with invented sample data. Nothing here is a live report, a live result or a recommendation.</p>
@@ -42,5 +51,9 @@ footer{max-width:720px;margin:0 auto;padding:20px;border-top:1px solid var(--lin
   <p class="disc">Educational only, not investment advice. Paper and demo accounts. Sample figures do not predict future results.</p>
 </main>
 <footer>Zuuro HQ. All Rights Reserved | ZuuroHQ</footer>
+<script>
+(function(){var root=document.documentElement;function store(v){try{if(v===undefined)return localStorage.getItem("navi_theme");localStorage.setItem("navi_theme",v)}catch(e){return null}}
+var b=document.getElementById("theme");b.addEventListener("click",function(){var cur=root.getAttribute("data-theme");var dark=cur==="dark"||(!cur&&matchMedia("(prefers-color-scheme:dark)").matches);var n=dark?"light":"dark";root.setAttribute("data-theme",n);store(n)})})();
+</script>
 </body>
 </html>
