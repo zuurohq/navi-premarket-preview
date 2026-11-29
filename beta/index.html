@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NAVI Trader Agent Beta</title>
+<meta name="description" content="NAVI Trader Agent beta: two AI analyst models, one premarket report, and Telegram trigger alerts. Educational only.">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, notranslate">
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+<meta name="bingbot" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("zg-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E0E10'/%3E%3Cpath d='M9 21l5-6 4 3 5-7' fill='none' stroke='%2334D399' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FAFAF8; --surface:#FFFFFF; --sunken:#F3F2EE; --ink:#0E0E10; --ink2:#55555C; --ink3:#6B6B73;
+  --line:#E8E6E1; --accent:#0B7A5C; --accent-ink:#FFFFFF; --accent-soft:#E6F4EE;
+  --warn:#9A5B00; --warn-soft:#FBF1DC; --bad:#B42318; --bad-soft:#FCE8E6;
+  --tg-bg:#0E1621; --tg-bubble:#182533; --tg-text:#E9EEF3; --tg-dim:#7D8B99; --tg-btn:#2B5278; --tg-code:#7CC4FF;
+  --radius:16px; --shadow:0 1px 2px rgba(14,14,16,.04),0 8px 24px rgba(14,14,16,.06);
+  --sans:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0C0D; --surface:#131517; --sunken:#0F1113; --ink:#F2F2F0; --ink2:#A1A1A8; --ink3:#85868E;
+  --line:#25272B; --accent:#34D399; --accent-ink:#04201A; --accent-soft:#0F2A22;
+  --warn:#F5B84B; --warn-soft:#2A2110; --bad:#F97066; --bad-soft:#2E1513; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B0C0D; --surface:#131517; --sunken:#0F1113; --ink:#F2F2F0; --ink2:#A1A1A8; --ink3:#85868E;
+  --line:#25272B; --accent:#34D399; --accent-ink:#04201A; --accent-soft:#0F2A22;
+  --warn:#F5B84B; --warn-soft:#2A2110; --bad:#F97066; --bad-soft:#2E1513; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.12;margin:0;font-weight:650}
+h1{font-size:clamp(2.4rem,6.5vw,4.4rem);font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+h1 .acc{color:var(--accent)}
+h2{text-wrap:balance}
+h2{font-size:clamp(1.7rem,4vw,2.5rem)}
+h3{font-size:1.15rem;letter-spacing:-.01em}
+p{margin:0 0 1em}
+.eyebrow{font:600 .78rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:block}
+.lede{font-size:clamp(1.05rem,2.2vw,1.3rem);color:var(--ink2);max-width:640px}
+.mono{font-family:var(--mono)}
+section{padding:88px 0;border-top:1px solid var(--line)}
+section.first{border-top:0}
+.sec-head{margin-bottom:36px;max-width:680px}
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:60}
+nav.top{position:sticky;top:0;z-index:50;background:var(--bg);background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.links{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{font-size:.88rem;color:var(--ink2);text-decoration:none;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;white-space:nowrap}
+.links a.j{font-weight:600;color:var(--ink)}
+.brand{min-height:44px}
+.bubble>br{display:none}
+.wrap{max-width:1080px}
+.links a:hover{color:var(--ink)}
+.links a.on{background:var(--ink);color:var(--bg)}
+.theme{border:1px solid var(--line);background:var(--surface);color:var(--ink);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:15px;flex:none}
+/* hero */
+.hero{padding:96px 0 72px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--ink2);margin-bottom:28px}
+.chip b{color:var(--warn)}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.btn{font:600 1rem var(--sans);border-radius:999px;padding:0 28px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{transform:translateY(-1px)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:56px}
+.stats div{background:var(--surface);padding:22px}
+.stats b{display:block;font:650 1.9rem var(--mono);letter-spacing:-.03em}
+.stats span{color:var(--ink2);font-size:.9rem}
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:999px;padding:8px 16px;font:500 .9rem var(--sans);cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.panel[hidden]{display:none}
+.tag{display:inline-block;font:600 .72rem var(--mono);padding:3px 8px;border-radius:6px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.muted{color:var(--ink2)}
+.small{font-size:.9rem}
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative;margin:8px 0 22px}
+.tl:before{content:"";position:absolute;left:10%;right:10%;top:17px;height:2px;background:var(--line)}
+.tl button{background:none;border:0;cursor:pointer;color:var(--ink2);font:500 .85rem var(--sans);position:relative;padding:0 4px;text-align:center}
+.tl i{display:block;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--ink3);margin:12px auto 10px;position:relative}
+.tl button[aria-selected="true"]{color:var(--ink)}
+.tl button[aria-selected="true"] i{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.tl b{display:block;font:600 .95rem var(--mono);color:var(--ink)}
+/* report anatomy */
+.split{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start}
+.sidelist{display:flex;flex-direction:column;gap:4px;position:sticky;top:76px}
+.sidelist button{text-align:left;border:0;background:none;padding:10px 14px;border-radius:12px;color:var(--ink2);font:500 .95rem var(--sans);cursor:pointer;min-height:44px}
+.sidelist button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow);border:1px solid var(--line)}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 16px;margin-top:18px;font-size:.95rem}
+.kv dt{color:var(--ink3);font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+.kv dd{margin:0}
+.keyrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.keyrow:first-child{border-top:0}
+.keyrow .em{font-size:1.2rem;line-height:1.4}
+/* phone */
+.stage{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:40px;align-items:start}
+.phone{background:var(--tg-bg);border-radius:28px;padding:14px 12px 18px;border:1px solid #1d2a38;box-shadow:var(--shadow);color:var(--tg-text);font:15px/1.45 var(--sans)}
+.phone .hdr{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid #1d2a38;margin-bottom:12px}
+.phone .av{width:32px;height:32px;border-radius:50%;background:#2B5278;display:grid;place-items:center;font-weight:700;font-size:13px}
+.phone .hdr small{display:block;color:var(--tg-dim);font-size:11px}
+.bubble{background:var(--tg-bubble);border-radius:14px 14px 14px 4px;padding:10px 12px;position:relative}
+.bubble .hs{border-radius:6px;padding:12px 6px;margin:0 -6px;min-height:44px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;display:block;width:calc(100% + 12px)}
+.bubble .hs:hover,.bubble .hs.on{background:rgba(52,211,153,.16);outline:1px solid rgba(52,211,153,.5)}
+.bubble pre{background:#0F1A25;border-left:3px solid #3E6D96;border-radius:6px;padding:8px 10px;margin:6px 0;font:12.5px/1.5 var(--mono);overflow-x:auto}
+.bubble code{font-family:var(--mono);color:var(--tg-code)}
+.bubble .time{text-align:right;color:var(--tg-dim);font-size:11px;margin-top:2px}
+.bubble i{color:var(--tg-dim)}
+.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin-top:4px}
+.btns span{background:var(--tg-btn);color:#fff;text-align:center;padding:7px 4px;border-radius:8px;font-size:13px;font-weight:600}
+.explain{position:sticky;top:76px}
+.explain .num{font:600 .75rem var(--mono);color:var(--accent);letter-spacing:.08em}
+/* calculator */
+.calc{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+label.f{display:block;font-size:.8rem;color:var(--ink2);font-weight:600}
+label.f input{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:500 1rem var(--mono)}
+label.f input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.out{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.out div{background:var(--surface);padding:14px}
+.out b{display:block;font:650 1.2rem var(--mono);letter-spacing:-.02em}
+.out span{font-size:.75rem;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.bar{position:relative;height:56px;margin:22px 0 4px}
+.bar .track{position:absolute;left:0;right:0;top:26px;height:4px;background:var(--line);border-radius:4px}
+.bar .m{position:absolute;top:8px;transform:translateX(-50%);text-align:center;font:600 .68rem var(--mono);color:var(--ink2);white-space:nowrap}
+.bar .m:before{content:"";display:block;width:2px;height:16px;background:currentColor;margin:0 auto 4px;border-radius:2px}
+.bar .m.stop{color:var(--bad)}.bar .m.ent{color:var(--ink)}.bar .m.t{color:var(--accent)}
+/* quiz */
+.q{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);margin:16px 0}
+.q div{background:var(--sunken);border-radius:12px;padding:12px 14px}
+.q span{display:block;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);font-weight:600}
+.q b{font:600 1.05rem var(--mono)}
+.ans{display:flex;gap:10px;flex-wrap:wrap}
+.fb{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:.95rem}
+.fb.ok{background:var(--accent-soft);color:var(--accent)}.fb.no{background:var(--bad-soft);color:var(--bad)}
+/* steps */
+.steps{counter-reset:s;display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.step:before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--sunken);display:grid;place-items:center;font:650 .95rem var(--mono)}
+.step[aria-expanded="true"]:before{background:var(--accent);color:var(--accent-ink)}
+.step b{display:block;font-size:1.05rem}
+.step .more{display:none;margin-top:8px;color:var(--ink2);font-size:.95rem}
+.step[aria-expanded="true"] .more{display:block}
+.check{display:grid;gap:10px}
+.check label{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer}
+.check input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px}
+.meter{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin:16px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+/* glossary */
+.gl-search{width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:500 1rem var(--sans);margin-bottom:16px}
+.gl-search:focus{outline:2px solid var(--accent);outline-offset:1px}
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gl div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.gl b{display:block;font-family:var(--mono);font-size:.95rem;margin-bottom:4px}
+.gl p{margin:0;color:var(--ink2);font-size:.93rem}
+/* disclaimer */
+.disc{background:var(--warn-soft);border:1px solid var(--line);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);border-radius:var(--radius);padding:24px;color:var(--ink)}
+.disc h3{color:var(--warn);margin-bottom:10px}
+.disc ul{margin:0;padding-left:20px;color:var(--ink2)}
+footer{padding:48px 0 72px;color:var(--ink3);font-size:.88rem;border-top:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--ink);color:var(--bg);padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;text-decoration:none;font-weight:600}
+.skip:focus{top:8px}
+main:focus{outline:none}
+.reveal{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.btn:hover{transform:none}}
+@media (max-width:820px){
+  section{padding:64px 0}.hero{padding:64px 0 48px}
+  .split,.stage,.grid2,.gl{grid-template-columns:1fr}
+  .sidelist{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}
+  .sidelist button{white-space:nowrap}
+  .explain{position:static}
+  .calc{grid-template-columns:1fr}.out{grid-template-columns:1fr 1fr}
+  .q{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr}
+  .tl b{font-size:.82rem}.tl button{font-size:.72rem}
+  .kv{grid-template-columns:1fr}
+}
+
+.mnav{display:none}
+@media (max-width:720px){
+ .links{display:none}
+ nav.top .wrap{gap:8px}
+ .mnav{display:block;position:relative;margin-left:auto;margin-right:4px}
+ .brand small{display:none}
+ .mnav summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:0 16px;min-height:44px;display:flex;align-items:center;font:500 .9rem var(--sans)}
+ .mnav summary::-webkit-details-marker{display:none}
+ .mnav div{position:absolute;right:0;top:50px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px;display:grid;min-width:210px;box-shadow:var(--shadow);z-index:80}
+ .mnav a{padding:0 14px;min-height:44px;display:flex;align-items:center;color:var(--ink);text-decoration:none;border-radius:10px}
+ .mnav a:hover{background:var(--sunken)}
+}
+.faq{margin-top:28px;display:grid;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.faq details{border-top:1px solid var(--line)}.faq details:first-child{border-top:0}
+.faq summary{cursor:pointer;list-style:none;min-height:52px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:500 1.2rem var(--mono);color:var(--ink2)}
+.faq details[open] summary:after{content:"\2212"}
+.faq p{margin:0;padding:0 18px 16px;color:var(--ink2);line-height:1.55}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</style>
+<style id="scalper-style">
+.chip b{white-space:nowrap}\n.res-chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:0 14px;min-height:32px;font-size:.82rem;color:var(--ink2);margin-top:6px}
+.res{padding:32px;border-radius:20px}
+.res-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.res-head h3{font-size:1.25rem}
+.res-sample{font:600 .75rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--warn)}
+.res-sample[hidden]{display:none}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0}
+.tiles>div{background:var(--sunken);border-radius:14px;padding:16px;display:grid;gap:6px;align-content:start}
+.tiles>div.wide{grid-column:span 1}
+.tiles dt{font-size:.82rem;color:var(--ink3);line-height:1.2}
+.tiles dd{margin:0;font:700 1.75rem/1.2 var(--mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tiles dd small{display:block;font:400 .75rem/1.3 var(--sans);letter-spacing:0;color:var(--ink3);margin-top:6px}
+.res-chart{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:center;margin-top:28px}
+.res-chart figure{margin:0;min-width:0}
+.res-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.res-chart svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+.res-chart svg .ax{fill:var(--ink3)}
+.res-chart svg .xl{font-family:var(--sans);fill:var(--ink3)}
+.res-chart svg .gl{stroke:var(--line);stroke-width:1}
+.res-chart svg .ln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.res-chart svg .pt{fill:var(--accent)}
+.res-tab-wrap{max-height:230px;overflow:auto;border-radius:8px}
+.res-tab{width:100%;border-collapse:collapse;font-size:.82rem;font-variant-numeric:tabular-nums}
+.res-tab caption{text-align:left;font:600 .9rem var(--sans);color:var(--ink);padding:0 0 8px;caption-side:top}
+.res-tab th{font:600 .72rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);text-align:left;padding:8px 0;background:var(--surface);position:sticky;top:0;border-bottom:1px solid var(--line)}
+.res-tab td{padding:4px 0;font-family:var(--mono);color:var(--ink2)}
+.res-tab td.n,.res-tab th.n{text-align:right}
+.res-side-note{margin:10px 0 0;font-size:.82rem;color:var(--ink3)}
+.res-latest{border-top:1px solid var(--line);margin-top:28px;padding-top:20px;display:grid;gap:6px}
+.res-latest b{font-size:.95rem}
+.res-latest p{margin:0;font-size:.9rem;color:var(--ink2)}
+.res-foot{margin-top:18px;font-size:.82rem;color:var(--ink3);line-height:1.6;max-width:none}
+.res-empty{margin:28px 0 0;color:var(--ink2);font-size:.95rem}
+[hidden]{display:none!important}
+.mfoot{display:grid;gap:4px}
+@media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tiles>div.wide{grid-column:span 2}.res-chart{grid-template-columns:minmax(0,1fr);gap:20px}.res{padding:20px}}
+@media (max-width:420px){.tiles dd{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">Skip to content</a>
+<div id="progress"></div>
+<nav class="top" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="dot"></span>NAVI Trader Agent <small style="font-weight:500;color:var(--ink2)">Beta</small></a>
+    <div class="links">
+      <a href="#day">Your day</a><a href="#report">The report</a><a href="#alert">The alert</a><a href="#results">NAVI Scalper results</a><a href="#rules">The screen</a><a class="j" href="#join">Join</a><a href="#practice">Practice</a><a href="#glossary">Glossary</a>
+    </div>
+    <details class="mnav"><summary>Menu</summary><div><a href="#day">Your day</a><a href="#report">The report</a><a href="#alert">The alert</a><a href="#results">NAVI Scalper results</a><a href="#rules">The screen</a><a class="j" href="#join">Join</a><a href="#practice">Practice</a><a href="#glossary">Glossary</a></div></details>
+    <button class="theme" id="theme" aria-label="Toggle light and dark theme"><span aria-hidden="true">◐</span></button>
+  </div>
+</nav>
+
+<main id="top" tabindex="-1">
+<section class="first hero">
+  <div class="wrap">
+    <span class="chip"><b>Private beta</b> Educational only, not financial advice</span>
+    <h1>Premarket noise in.<br><span class="acc">Clear levels out.</span></h1>
+    <p class="lede" style="margin-top:22px">For gap traders: dozens of gappers, one hour to the bell. NAVI's rules pick the names, Claude and Codex each check the catalyst, and every 30 minutes Telegram flags new breakouts with levels and a stop reference.</p>
+    <div class="cta-row"><a class="btn join" href="#">Invites soon</a><a class="btn ghost" href="#day">See how it works</a></div>
+    <div class="stats">
+      <div><b>~9:00</b><span>ET target for the emailed report</span></div>
+      <div><b>2 models</b><span>Claude and Codex review the shortlist</span></div>
+      <div><b>1R</b><span>risk reference on triggers</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="day">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">01 · Your day</span><h2>Your morning, mapped</h2><p class="lede">Weekdays, Eastern Time. Tap a moment to see what arrives and why it matters.</p></div>
+    <div class="card reveal">
+      <div class="tl" role="tablist" aria-label="Day timeline" id="tl">
+        <button role="tab" aria-selected="true" data-i="0"><i></i><b>8:30</b>Scan</button>
+        <button role="tab" aria-selected="false" data-i="1"><i></i><b>~9:00</b>Report</button>
+        <button role="tab" aria-selected="false" data-i="2"><i></i><b>10:05</b>Trigger</button>
+        <button role="tab" aria-selected="false" data-i="3"><i></i><b>Every 30m</b>Updates</button>
+        <button role="tab" aria-selected="false" data-i="4"><i></i><b>14:35</b>Last scan</button>
+      </div>
+      <div id="tlbody"></div>
+    </div>
+  </div>
+</section>
+
+<section id="report">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">02 · The AI Premarket Report</span><h2>Two models. One report you can audit.</h2>
+      <p class="lede">Not a scanner dump, not a hype room. Rules pick the names, two AI models, Claude and Codex, judge the catalyst blind to each other, and both calls stay visible.</p></div>
+    <div class="split reveal">
+      <div class="sidelist" role="tablist" aria-label="Report sections" id="rsec"></div>
+      <div class="card" id="rbody" role="tabpanel" aria-live="polite"></div>
+    </div>
+    <div class="card reveal" style="margin-top:24px">
+      <h3>The conviction key</h3>
+      <p class="muted small" style="margin:6px 0 10px">Shown in the Conv. column. It shows how the two models line up. It is a reading aid, not a recommendation.</p>
+      <div class="keyrow"><span class="em">🟢</span><div><b>Both models agree.</b><br><span class="muted small">A real catalyst, price above the trigger levels and VWAP, not stretched.</span></div></div>
+      <div class="keyrow"><span class="em">🟡</span><div><b>Agreement with a caveat.</b><br><span class="muted small">Extended or priced in, or one model is lukewarm, or only one covered it.</span></div></div>
+      <div class="keyrow"><span class="em">🔴</span><div><b>They disagree, or one says skip.</b><br><span class="muted small">The report keeps both views visible so you can see why.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="alert">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">03 · The Telegram alerts</span><h2>Read a trigger in ten seconds</h2>
+      <p class="lede">Tap any line in the message to see what it means. Scans run every 30 minutes, so an alert is never instant. The data below is sample data, not a live signal.</p>
+      <p class="muted small" style="margin-top:12px"><b>Ready list:</b> names that pass the NAVI screen after 9:30. <b>Trigger:</b> a ready name breaks above its levels on a scan. <b>1R:</b> the distance from the alert price to the stop reference.</p></div>
+    <div class="tabs reveal" role="tablist" aria-label="Alert type" id="atabs">
+      <button class="tab" role="tab" aria-selected="true" data-a="hit">NAVI Trigger</button>
+      <button class="tab" role="tab" aria-selected="false" data-a="pre">Premarket alert</button>
+      <button class="tab" role="tab" aria-selected="false" data-a="upd">Update</button>
+    </div>
+    <div class="stage reveal">
+      <div class="phone" aria-label="Sample Telegram message">
+        <div class="hdr"><div class="av">N</div><div><b>NAVI Trader Agent</b><small>bot</small></div></div>
+        <div class="bubble" id="bubble"></div>
+      </div>
+      <div class="explain card" id="explain" aria-live="polite"></div>
+    </div>
+
+    <div class="card reveal" style="margin-top:28px">
+      <span class="tag">TRY IT</span><h3 style="display:inline">Stop and R calculator</h3>
+      <p class="muted small" style="margin-top:8px">Enter an entry and a stop. The distance between them is 1R, one unit of risk. This is arithmetic for learning, not a trade plan.</p>
+      <div class="calc">
+        <label class="f">Entry price<input id="c_px" inputmode="decimal" value="98.20"></label>
+        <label class="f">Stop price<input id="c_stop" inputmode="decimal" value="94.80"></label>
+      </div>
+      <div class="out" id="c_out"></div>
+      <div class="bar" id="c_bar" aria-hidden="true"></div>
+      <p class="muted small" id="c_note" style="margin:0"></p>
+    </div>
+  </div>
+</section>
+
+<section id="results" aria-labelledby="results-h">
+  <div class="wrap">
+    <div class="sec-head reveal" style="max-width:760px"><span class="eyebrow">Results</span><h2 id="results-h">NAVI Scalper results</h2>
+      <p class="lede" style="font-size:1.125rem">NAVI Scalper results cover all trades from the Premarket scan list, not two separate lists. Results come from paper and demo accounts, and every trade is counted, including stops and misses.</p>
+      <span class="res-chip">Educational only, not advice</span></div>
+    <div class="card res reveal" id="scalper-card" data-source="sample" aria-labelledby="res-title">
+      <div class="res-head"><h3 id="res-title">NAVI Scalper results so far</h3><span class="res-sample" id="res-sample">Sample data</span></div>
+      <dl class="tiles" id="res-tiles">
+        <div><dt>Trading days</dt><dd id="t-days">5</dd></div>
+        <div><dt>Trades</dt><dd id="t-trades">35</dd></div>
+        <div><dt>Wins</dt><dd id="t-wins">19</dd></div>
+        <div><dt>Losses</dt><dd id="t-losses">16</dd></div>
+        <div class="wide"><dt>Total growth to date</dt><dd><span id="t-growth">+0.37%</span><small>added, not compounded</small></dd></div>
+      </dl>
+      <div class="res-chart" id="res-chart-wrap">
+        <figure id="res-fig"><div id="res-svg-host"></div></figure>
+        <div>
+          <div class="res-tab-wrap" id="res-tab-wrap" tabindex="0" role="region" aria-label="Cumulative growth by day, as a table">
+            <table class="res-tab"><caption>Cumulative growth by day, in percent</caption><thead><tr><th scope="col">Day</th><th scope="col" class="n">Running total (%)</th></tr></thead><tbody id="res-tbody"></tbody></table>
+          </div>
+          <p class="res-side-note">Running totals, added, not compounded.</p>
+        </div>
+      </div>
+      <p class="res-empty" id="res-empty" hidden>No days counted yet.</p>
+      <div class="res-latest">
+        <b id="res-latest">Latest day: Day 5, +0.08%, 6 trades</b>
+        <p>This page shows totals only, so it stays short as days are added.</p>
+        <p id="res-excl" hidden></p>
+      </div>
+      <noscript><p class="muted small" style="margin:16px 0 0">The sample card above needs JavaScript to draw the chart. Sample totals: 5 days, 35 trades, 19 wins, 16 losses, +0.37% added, not compounded.</p></noscript>
+    </div>
+    <p class="res-foot reveal">Growth is booked results divided by the day's starting equity, added day by day, not compounded, before fees. Paper account. Sample figures, not a promise. Past or simulated results do not predict future results. Educational only, not advice.</p>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">04 · The NAVI screen</span><h2>Why a name makes the list</h2>
+      <p class="lede">NAVI collects gappers before the open. After 9:30 a stock is "ready" once it clears five screens. A trigger needs a live breakout on top.</p></div>
+    <div class="grid2 reveal">
+      <div class="card"><h3>Before the open: five screens</h3>
+        <div class="kv" style="grid-template-columns:90px 1fr">
+          <dt>Gap</dt><dd>A meaningful move up from the prior close</dd>
+          <dt>Price</dt><dd>Not a penny stock</dd>
+          <dt>Size</dt><dd>An established company, not a micro-cap</dd>
+          <dt>Volume</dt><dd>Unusual premarket activity</dd>
+          <dt>Strength</dt><dd>Trading above yesterday's high</dd>
+        </div></div>
+      <div class="card"><h3>During the day: the trigger</h3>
+        <div class="kv" style="grid-template-columns:90px 1fr">
+          <dt>Break</dt><dd>Price clears the key premarket and session levels</dd>
+          <dt>Backdrop</dt><dd>A check on the broad market. On a fail day you get one quiet line and no triggers</dd>
+          <dt>Risk</dt><dd>A trigger can include a stop reference and 1R</dd>
+          <dt>Timing</dt><dd>Scans run through the session, Eastern Time</dd>
+        </div></div>
+    </div>
+    <p class="muted small reveal" style="margin-top:16px">The exact criteria stay private. In beta the screen is an idea under test, not a proven edge.</p>
+  </div>
+</section>
+
+<section id="join">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">05 · Beta</span><h2>Get in early.</h2>
+      <p class="lede">A beta for day traders willing to test NAVI Trader Agent. You get the daily report and trigger alerts. We ask for honest feedback.</p></div>
+    <div class="card reveal">
+      <dl class="kv" style="grid-template-columns:90px 1fr">
+        <dt>You get</dt><dd>The morning report, aimed at about 9:00 ET, and NAVI Trigger alerts on Telegram</dd>
+        <dt>We ask</dt><dd>Tell us what is unclear, late or wrong</dd>
+        <dt>Terms</dt><dd>Beta price and terms are not yet published</dd>
+        <dt>Always</dt><dd>Educational only. Never advice</dd>
+      </dl>
+      <div class="cta-row"><a class="btn join" href="#" id="joinbtn">Invites soon</a></div>
+      <p class="muted small" id="joinnote" style="margin:12px 0 0"></p>
+    </div>
+    <div class="faq reveal"><details><summary>Is this a signal service?</summary><p>No. NAVI sends a morning report and educational alerts. It never tells you to buy or sell.</p></details><details><summary>Why two AI models?</summary><p>NAVI's rules pick the names. Claude and Codex each read the catalyst on their own, and you see both calls, including when they disagree.</p></details><details><summary>What does it cost?</summary><p>Beta price and terms are not yet published.</p></details><details><summary>How many messages will I get?</summary><p>One report email each weekday morning. Telegram sends the first list, then only changes, plus a message when a trigger fires. Quiet runs are silent.</p></details><details><summary>What is the catch?</summary><p>It is a beta. Expect rough edges, and tell us what is wrong. Nothing here is advice or a promise of results.</p></details><details><summary>Who is behind it?</summary><p>Zuuro HQ.</p></details></div>
+  </div>
+</section>
+
+<section id="practice">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">06 · Practice</span><h2>Study, then check yourself</h2>
+      <p class="lede">Two short exercises. No real money, no real tickers.</p></div>
+    <div class="grid2">
+      <div class="card reveal">
+        <span class="tag">QUIZ</span><h3 style="display:inline">Real catalyst or noise?</h3>
+        <div id="qz"></div>
+      </div>
+      <div class="card reveal">
+        <span class="tag">ROUTINE</span><h3 style="display:inline">When an alert arrives</h3>
+        <p class="muted small" style="margin-top:8px">A study routine you can tick through. It is a way to read information, not an instruction to trade.</p>
+        <div class="check" id="ck"></div>
+        <div class="meter"><i id="ckm"></i></div><span class="muted small" id="ckt">0 of 6 checked</span>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:28px">
+      <h3 style="margin-bottom:14px">What to do with an alert, in order</h3>
+      <div class="steps" id="steps"></div>
+    </div>
+  </div>
+</section>
+
+<section id="glossary">
+  <div class="wrap">
+    <div class="sec-head reveal"><span class="eyebrow">07 · Glossary</span><h2>Plain-English terms</h2></div>
+    <input class="gl-search" id="gs" placeholder="Search a term, for example RVOL" aria-label="Search glossary">
+    <div class="gl" id="gl"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="disc reveal">
+      <h3>Important: please read</h3>
+      <ul>
+        <li>This guide is for education only. It is not financial, investment, tax or legal advice, and nothing here is a recommendation to buy or sell anything.</li>
+        <li>Reports and alerts are produced by software and AI from free data sources. They can be late, incomplete or wrong. Verify everything yourself.</li>
+        <li>Beta software. Simulated or past results do not predict future results.</li>
+        <li>Trading involves risk, including the loss of all money you put in. Only you are responsible for your decisions. Consider speaking to a licensed financial adviser.</li>
+        <li>All example names, prices and numbers on this page are sample data.</li>
+        <li>Claude and Codex belong to their respective owners. NAVI Trader Agent is independent and not affiliated with or endorsed by them.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap mfoot"><span>NAVI Trader Agent Beta. A Zuuro HQ product.</span><span>Zuuro HQ. All Rights Reserved | ZuuroHQ</span><span>Paper and demo accounts. Educational only, not investment advice. This page asks search engines not to index it.</span></div></footer>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* theme */
+var root=document.documentElement,saved=store("zg-theme");if(saved)root.setAttribute("data-theme",saved);
+$("#theme").addEventListener("click",function(){var dark=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme:dark)").matches);var n=dark?"light":"dark";root.setAttribute("data-theme",n);store("zg-theme",n)});
+
+/* progress + active nav + reveal */
+var prog=$("#progress");addEventListener("scroll",function(){var h=document.documentElement;prog.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+"%"},{passive:true});
+var secs=$$("section[id]"),links=$$(".links a");
+if("IntersectionObserver" in window){
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-45% 0px -50% 0px"});secs.forEach(function(s){so.observe(s)});
+  var ro=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");ro.unobserve(e.target)}})},{threshold:.08});$$(".reveal").forEach(function(r){ro.observe(r)});
+}else{$$(".reveal").forEach(function(r){r.classList.add("in")})}
+
+/* join: set JOIN_URL to the beta sign-up link (Telegram invite, form, etc.) */
+var JOIN_URL="";
+(function(){var nt=$("#joinnote");if(JOIN_URL){$$(".join").forEach(function(a){a.href=JOIN_URL;a.target="_blank";a.rel="noopener noreferrer nofollow"})}else{$$(".join").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault()})})}})();
+
+/* timeline */
+var TL=[
+ ["8:30 ET · Premarket scan","NAVI collects today's gappers: stocks trading well above yesterday's close before the open. The list refreshes every 30 minutes.","You get a Telegram message with the gappers list the first time, then only what changed (a silent no-change line when nothing did). The NAVI ready list starts filling after the 9:30 open.","Note which gaps come with a real catalyst and which look thin."],
+ ["~9:00 ET · The report","Two AI analyst models read the same data independently. NAVI merges them, checks the report against the data, and emails it to you.","An email titled NAVI Trader Agent | AI Premarket Report plus the date, as a clean page you can tap through.","Read the Summary first, then the Day Trading Watchlist. Skim Skips and Traps so you know what to avoid."],
+ ["10:05 ET · First trigger scan","NAVI watches only the names on the ready list and checks the backdrop: whether SPY and QQQ are above yesterday's close.","A short silent message the first time: live, no triggers yet, and the backdrop result.","If the backdrop shows FAIL, no triggers are sent that day. A short ready list means a quiet morning. Both are information, not predictions."],
+ ["Every 30 minutes","Scans repeat through the session. A name already reported is not repeated. A trigger scan with nothing new sends nothing.","A NAVI Trigger message when a new ready name breaks out. Ready-list changes arrive as short updates until 14:00.","A trigger means the rules fired. It does not mean the trade will work."],
+ ["14:35 ET · Last scan","The last trigger scan of the day. It uses the final ready list.","Usually nothing. If a scan cannot run, you get one short notice.","Use the quiet time to review what fired today and what you learned."]];
+function tl(i){$$("#tl button").forEach(function(b,j){b.setAttribute("aria-selected",j===i)});var d=TL[i];$("#tlbody").innerHTML="<h3>"+esc(d[0])+"</h3><dl class='kv'><dt>What happens</dt><dd>"+esc(d[1])+"</dd><dt>You receive</dt><dd>"+esc(d[2])+"</dd><dt>How to study it</dt><dd>"+esc(d[3])+"</dd></dl>"}
+$$("#tl button").forEach(function(b){b.addEventListener("click",function(){tl(+b.dataset.i)})});tl(0);
+
+/* report anatomy */
+var RS=[
+ ["Summary","The 30-second version: the tape, what moved, and how many names pass the rules.","Read this first. If it says it is a Session Review, prices may be after-hours prints and RVOL covers the whole day.","Ask yourself: is today busy or quiet?"],
+ ["Pre-Market Gappers","A ranked list of stocks gapping up or down, with price, gap and catalyst headline.","Gap is measured from the prior close. A big gap with no news is a different story from a big gap with earnings.","Look for the catalyst first, the percentage second."],
+ ["Day Trading Watchlist","Names that passed the NAVI screen. Columns: Ticker, Catalyst, Levels, Plan, each model's check, and Conv.","Levels list the premarket high (PMH), prior high (PH), VWAP and SMA200. Plan gives the trigger and the stop reference once price is live.","The list is a study list. Passing the screen is not a signal to act."],
+ ["Notable Swing Watchlist","Gap-up names with a real catalyst, written as starter ideas for multi-day study.","No stops, targets or sizing appear here by design.","Compare the trend context with the one-day gap."],
+ ["Market Trends","How the broad market, rates and themes looked that morning.","Use it to judge whether individual gaps are sector moves or one-offs.","Note repeated names across themes."],
+ ["Technical Signals","Plain-language readings such as price versus VWAP or the 200 day average.","These describe where price is, not where it will go.","Pair each reading with the level it refers to."],
+ ["Economic Data","Scheduled releases and the Fed backdrop, with times in ET.","A release at 8:30 can move everything just before the open.","Check the time before you read the gappers."],
+ ["Coming Up","Tomorrow's events and any upcoming earnings for names on the list.","Earnings ahead can change how a stock behaves.","Add dates to your own calendar."],
+ ["Skips and Traps","Names that failed a rule, and setups that look good but are not: after-hours headlines, unrelated news, dilution.","This is often the most educational section. It shows why a name was left out.","Read the reason, not just the ticker."],
+ ["Where the two models landed","Where Claude and Codex agree, where they split, and what each caught that the other missed.","Disagreement is shown, not averaged away.","Treat disagreement as a prompt to look closer."]];
+var rs=$("#rsec");RS.forEach(function(r,i){var b=document.createElement("button");b.setAttribute("role","tab");b.textContent=r[0];b.addEventListener("click",function(){rep(i)});rs.appendChild(b)});
+function rep(i){$$("button",rs).forEach(function(b,j){b.setAttribute("aria-selected",j===i)});var r=RS[i];$("#rbody").innerHTML="<h3>"+esc(r[0])+"</h3><p class='muted' style='margin-top:8px'>"+esc(r[1])+"</p><dl class='kv'><dt>How to read it</dt><dd>"+esc(r[2])+"</dd><dt>Study prompt</dt><dd>"+esc(r[3])+"</dd></dl>"}
+rep(0);
+
+/* alerts */
+var CH="https://www.tradingview.com/chart/?symbol=";
+var AL={
+ hit:{html:function(){return '<button class="hs" data-k="0">🎯 <b>NAVI Trigger</b> · FROG · 10:35 ET</button><br>'+
+  '<button class="hs" data-k="1"><b>FROG</b> $98.20 · Earnings · RVOL 2.9</button>'+
+  '<button class="hs" data-k="2">Above PMH <code>96.00</code> and prior high <code>84.65</code>, above SMA200 <code>72.32</code></button>'+
+  '<button class="hs" data-k="3">Stop <code>94.80</code> · Risk <code>$3.40</code> (1R) · +1R <code>101.60</code> · +2R <code>105.00</code></button><br>'+
+  '<button class="hs" data-k="4">AI check: 🟡 (Claude 🟢, Codex Medium)</button><br><button class="hs" data-k="6">Backdrop: PASS</button>'+
+  '<div class="btns" data-k="5"><span>FROG chart</span><span>Headline</span></div><div class="time">10:35</div>'},
+  notes:[["Header","The scan found a breakout. The time is when the scan ran, in Eastern Time.","Check the time. Scans run every 30 minutes, so price may have moved since."],
+   ["Name, price, catalyst, RVOL","Ticker and price at the scan, a one-word catalyst tag, and relative volume versus normal.","Is the catalyst real? High RVOL means unusual interest, not direction."],
+   ["Levels","Price is above the premarket high and yesterday's high, and above the 200 day average.","These are the lines the stock just cleared. Open the chart and see how far price already is from them."],
+   ["Stop reference","The risk level for the idea. The gap between price and the stop is 1R, in dollars per share, with +1R and +2R reference prices.","This tells you how far price can fall before the idea is wrong. Try the calculator below with your own numbers."],
+   ["AI check","The two models' read on this name from the morning report, or 'not in this morning's report' if it was not covered.","A split or a skip is a reason to look closer, not a reason to ignore the rules."],
+   ["Buttons","One tap opens the TradingView chart. The Headline button opens the news item.","Always look at the chart and the headline before you form a view."],
+   ["Market backdrop","Whether the broad market looked supportive at the 10:00 ET check (final by 10:05).","A FAIL day means NAVI would have blocked this name."]]},
+ pre:{html:function(){return '<button class="hs" data-k="0">☀️ <b>Premarket</b> · FROG +27% LASR +26% ETON +23% · 8:30 ET</button><button class="hs" data-k="1">20 gappers · the <b>NAVI ready list</b> fills after the 9:30 open</button>'+
+  '<button class="hs" data-k="2"><b>Gapping</b><br>FROG +27.3 · LASR +25.7 · ETON +23.0 · CYRX +10.2</button>'+
+  '<button class="hs" data-k="3">Earnings: FROG LASR ETON · News: IREN</button><br><button class="hs" data-k="4"><i>Not screened yet. Tap a ticker below to open its chart.</i></button>'+
+  '<div class="btns" data-k="5"><span>FROG</span><span>LASR</span><span>ETON</span><span>CYRX</span></div><div class="time">8:30</div>'},
+  notes:[["Title","Premarket means the list is built before the open. A Session review title means the data is from later in the day.","Check the title before reading prices."],
+   ["Counts","How many stocks gapped. Before 9:30 the NAVI screen cannot run, so the ready list fills after the open.","A short ready list later is normal."],
+   ["Gapping","Ticker and gap from the prior close, biggest first.","Look at the catalyst before the percentage."],
+   ["Catalyst line","One word per name grouped by type. Names without a verified event show as News or No catalyst.","Earnings and a big gap together deserve a closer look than a gap with no news."],
+   ["Not screened","Names are not yet checked against the NAVI screen. That happens after the open.","Treat this list as a map of the morning, not a watchlist."],
+   ["Buttons","Tap a ticker to open its chart.","Look first at where price sits against the premarket high."]]},
+ upd:{html:function(){return '<button class="hs" data-k="0">🔄 <b>Market update</b> · 9:30 ET</button><br>'+
+  '<button class="hs" data-k="1"><b>New:</b> HSAI +9.8% · Earnings</button><button class="hs" data-k="2"><b>Dropped:</b> XERS</button><button class="hs" data-k="3"><b>Moved:</b> FROG +20.0% to +27.3%</button>'+
+  '<button class="hs" data-k="4">NAVI ready (6): FROG LASR ETON NET IREN SLVM</button><div class="time">9:30</div>'},
+  notes:[["Update","After the first message of the day you only hear about changes.","If nothing changed you get one silent line saying so."],
+   ["New","A name has entered the list.","Check what changed: price, news, or volume."],
+   ["Dropped","A name left the list, often because its gap faded.","Fading gaps are worth noticing."],
+   ["Moved","A gap changed by three points or more since the last alert.","Big moves can be news or thin trading."],
+   ["Ready list","The current names that pass the screen, capped to the first eight.","Compare with the previous message."]]}};
+var cur="hit";
+function alert_(a){cur=a;$$("#atabs .tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.a===a)});var d=AL[a];$("#bubble").innerHTML=d.html();$$("#bubble [data-k]").forEach(function(el){el.addEventListener("click",function(){ex(+el.dataset.k,el)})});ex(a==="hit"?3:0,$("#bubble [data-k='"+(a==="hit"?3:0)+"']"))}
+function ex(k,el){$$("#bubble .hs").forEach(function(x){x.classList.remove("on")});if(el&&el.classList.contains("hs"))el.classList.add("on");var n=AL[cur].notes[k]||AL[cur].notes[0];$("#explain").innerHTML="<span class='num'>LINE "+(k+1)+" OF "+AL[cur].notes.length+"</span><h3 style='margin:8px 0'>"+esc(n[0])+"</h3><p class='muted'>"+esc(n[1])+"</p><p class='small'><b>Study prompt.</b> "+esc(n[2])+"</p>"}
+$$("#atabs .tab").forEach(function(t){t.addEventListener("click",function(){alert_(t.dataset.a)})});alert_("hit");
+
+/* calculator */
+function num(id){var v=parseFloat($(id).value.replace(",","."));return isFinite(v)?v:null}
+function calc(){var px=num("#c_px"),stop=num("#c_stop"),o=$("#c_out"),n=$("#c_note"),bar=$("#c_bar");
+ if(!px||!stop||px<=0||stop<=0){o.innerHTML="";bar.innerHTML="";n.textContent="Enter an entry price and a stop price.";return}
+ var r=px-stop;
+ if(r<=0){o.innerHTML="";bar.innerHTML="";n.textContent="The stop is at or above the entry, so there is no 1R to measure.";return}
+ o.innerHTML=[["Stop",stop],["Risk per share (1R)",r],["+1R",px+r],["+2R",px+2*r]].map(function(x){return "<div><span>"+esc(x[0])+"</span><b>"+x[1].toFixed(2)+"</b></div>"}).join("");
+ var lo=stop-r*.15,hi=px+2*r+r*.15,p=function(v){return((v-lo)/(hi-lo)*100)+"%"};
+ bar.innerHTML="<div class='track'></div><div class='m stop' style='left:"+p(stop)+"'>STOP</div><div class='m ent' style='left:"+p(px)+"'>ENTRY</div><div class='m t' style='left:"+p(px+r)+"'>+1R</div><div class='m t' style='left:"+p(px+2*r)+"'>+2R</div>";
+ n.textContent="Reference math only. A real fill can differ from the alert price, and prices can gap through a stop. Not a recommendation."}
+["#c_px","#c_stop"].forEach(function(id){$(id).addEventListener("input",calc)});calc();
+
+/* quiz */
+var QZ=[
+ {h:"Reports Q3 earnings above estimates and raises full-year guidance",s:"Company release, 7:02 ET",ok:true,t:"New numbers from the company, released today. This is the kind of catalyst worth studying."},
+ {h:"Shares jump after a social post about a secret deal",s:"Anonymous account, 6:40 ET",ok:false,t:"No source and no filing. Unverified chatter is noise until the company or a regulator confirms it."},
+ {h:"Announces FDA approval for its lead drug",s:"Company and FDA filing, 7:15 ET",ok:true,t:"A regulatory decision from a primary source. Real, though it may already be priced in."},
+ {h:"Law firm opens an investigation into a past drop",s:"Law firm release, 6:10 ET",ok:false,t:"These notices recycle old events and rarely say anything new about the business."},
+ {h:"Earnings beat reported last night after the close",s:"News site, yesterday 16:30 ET",ok:true,t:"After-close news may drive today's gap. Check the event time and how much price has already moved."}];
+var qi=0,qs=0;
+function quiz(){var q=QZ[qi],box=$("#qz");
+ if(!q){box.innerHTML="<div class='fb ok' style='margin-top:16px'>You got "+qs+" of "+QZ.length+". "+(qs===QZ.length?"Nice work.":"Read Skips and Traps in the report, then try again.")+"</div><div class='ans' style='margin-top:12px'><button class='btn ghost' id='qr'>Try again</button></div>";$("#qr").onclick=function(){qi=0;qs=0;quiz()};return}
+ box.innerHTML="<p class='muted small' style='margin:10px 0 0'>Headline "+(qi+1)+" of "+QZ.length+"</p><div class='q' style='display:block'><b>"+esc(q.h)+"</b><br><span class='muted small'>"+esc(q.s)+"</span></div><div class='ans'><button class='btn' data-v='1'>Real</button><button class='btn ghost' data-v='0'>Noise</button></div><div id='qf'></div>";
+ $$("#qz .ans button").forEach(function(b){b.addEventListener("click",function(){var right=(b.dataset.v==="1")===q.ok;if(right)qs++;$$("#qz .ans button").forEach(function(x){x.disabled=true});$("#qf").innerHTML="<div class='fb "+(right?"ok":"no")+"'><b>"+(right?"Correct. ":"Not quite. ")+"</b>"+esc(q.t)+"</div><div class='ans' style='margin-top:12px'><button class='btn' id='qn'>"+(qi===QZ.length-1?"See score":"Next")+"</button></div>";$("#qn").onclick=function(){qi++;quiz()}})})}
+quiz();
+
+/* routine checklist + steps */
+var CK=["Open the chart and look at where price sits against the premarket high and prior high.","Read the headline. Is it a real event for this company?","Check the backdrop line. PASS or FAIL?","Note the stop reference and how big 1R is in dollars per share.","Decide, before anything else, the most you are willing to lose, and whether it fits that.","Write down what you saw and why, so you can review it later."];
+var ck=$("#ck");CK.forEach(function(t,i){var l=document.createElement("label");l.innerHTML="<input type='checkbox'><span>"+esc(t)+"</span>";l.firstChild.addEventListener("change",function(){var n=$$("input:checked",ck).length;$("#ckm").style.width=(n/CK.length*100)+"%";$("#ckt").textContent=n+" of "+CK.length+" checked"});ck.appendChild(l)});
+var ST=[["Open the message","Read the header time and the name. Remember the scan ran a few minutes ago."],["Tap the chart button","Look at the chart. Where is price compared with the premarket high and the high of the day?"],["Read the catalyst","Tap Headline. Earnings, guidance or a deal are different from sympathy moves or recycled news."],["Check the context","Look at the backdrop line and the broader tape in the morning report."],["Know your risk first","The stop reference tells you how far price can move against the idea. Decide what a loss would mean to you before you look at any potential gain."],["Review afterwards","Whether or not anything happens, note it. Learning comes from reviewing many alerts, not from one."]];
+var sp=$("#steps");ST.forEach(function(s){var b=document.createElement("button");b.className="step";b.setAttribute("aria-expanded","false");b.innerHTML="<div><b>"+esc(s[0])+"</b><div class='more'>"+esc(s[1])+"</div></div>";b.addEventListener("click",function(){b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")!=="true")});sp.appendChild(b)});
+
+/* glossary */
+var GL=[["Gap","How far a stock opens or trades before the open compared with the prior day's close."],["Premarket","Trading before the 9:30 ET open, starting at 4:00 ET."],["PMH","Premarket high: the highest price reached before the open. A key level traders watch."],["Prior high (PH)","Yesterday's highest price."],["RVOL","Relative volume. Today's volume compared with normal. High RVOL means unusual interest."],["SMA200","The average closing price over the last 200 days. A long-term trend line."],["VWAP","Volume-weighted average price for the day. Shows the average price paid so far."],["HOD / LOD","High of day and low of day so far."],["R","One unit of risk: the distance between entry and the stop. +1R is a move equal to that distance."],["Stop","A price at which an idea is considered wrong. Real fills can be worse than the stop."],["Backdrop","A check on whether the broad market looked supportive at the 10:00 ET scan."],["Catalyst","A real reason a stock is moving, such as earnings, a deal or FDA news."],["Session review","A report built after the open. Prices may be after-hours prints and RVOL covers the whole day."],["Conv.","Conviction column. Shows how the two AI models line up. It is a reading aid only."],["Swing","An idea studied over several days rather than one session."],["Market cap","The total value of a company's shares."]];
+function gl(q){q=(q||"").toLowerCase();$("#gl").innerHTML=GL.filter(function(g){return !q||(g[0]+g[1]).toLowerCase().indexOf(q)>-1}).map(function(g){return "<div><b>"+esc(g[0])+"</b><p>"+esc(g[1])+"</p></div>"}).join("")||"<p class='muted'>No match.</p>"}
+$("#gs").addEventListener("input",function(e){gl(e.target.value)});gl();
+})();
+</script>
+<script>(function(){var m=document.querySelector(".mnav");if(!m)return;m.querySelectorAll("a").forEach(function(a){a.addEventListener("click",function(){m.removeAttribute("open")})})})();</script><script>setTimeout(function(){if(!document.querySelector(".reveal.in")){document.querySelectorAll(".reveal").forEach(function(e){e.classList.add("in")})}},3000);</script>
+<script>
+/* NAVI Scalper totals card. Separate block: textContent and SVG nodes only, sample kept on any failure. */
+try {
+(function () {
+  "use strict";
+  var URL_ = "scalper-totals.json";
+  /* Sample data. Same fields as the nightly output of tools/scalp_results_totals.py. */
+  var SAMPLE = {
+    days_counted: 5, trades: 35, wins: 19, losses: 16, flat: 0, growth_pct: 0.37,
+    series: [0.09, 0.13, 0.10, 0.29, 0.37],
+    latest: { day: "Day 5", trades: 6, wins: 4, losses: 2, growth_pct: 0.08 },
+    excluded: []
+  };
+  var NS = "http://www.w3.org/2000/svg";
+  var E = function (id) { return document.getElementById(id); };
+  var data = SAMPLE, lastW = 0;
+
+  function isInt(x) { return typeof x === "number" && isFinite(x) && Math.floor(x) === x && x >= 0 && x <= 100000000; }
+  function isNum(x) { return typeof x === "number" && isFinite(x) && Math.abs(x) < 100000; }
+  function okTotals(d) {
+    try {
+      if (!d || typeof d !== "object" || Array.isArray(d)) return false;
+      var ik = ["days_counted", "trades", "wins", "losses", "flat"];
+      for (var i = 0; i < ik.length; i++) if (!isInt(d[ik[i]])) return false;
+      if (!isNum(d.growth_pct)) return false;
+      if (!Array.isArray(d.series) || d.series.length > 5000 || d.series.length !== d.days_counted) return false;
+      for (i = 0; i < d.series.length; i++) if (!isNum(d.series[i])) return false;
+      if (d.trades !== d.wins + d.losses + d.flat) return false;
+      if (d.series.length && Math.abs(d.series[d.series.length - 1] - d.growth_pct) > 0.011) return false;
+      if (!Array.isArray(d.excluded) || d.excluded.length > 5000) return false;
+      for (i = 0; i < d.excluded.length; i++) {
+        var x = d.excluded[i];
+        if (!(typeof x === "string" && x.length <= 300) && !(x && typeof x === "object" && !Array.isArray(x))) return false;
+      }
+      var L = d.latest;
+      if (L === null) return d.days_counted === 0;
+      if (!L || typeof L !== "object" || Array.isArray(L)) return false;
+      if (typeof L.day !== "string" || L.day.length < 1 || L.day.length > 40) return false;
+      if (!isInt(L.trades) || !isInt(L.wins) || !isInt(L.losses) || !isNum(L.growth_pct)) return false;
+      if (L.wins + L.losses > L.trades || L.trades > d.trades) return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function pct(x) { var v = Math.round(x * 100) / 100; if (v === 0) v = 0; return (v > 0 ? "+" : "") + v.toFixed(2); }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dayLabel(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (m && +m[2] >= 1 && +m[2] <= 12) return (+m[3]) + " " + MON[+m[2] - 1] + " " + m[1];
+    return s;
+  }
+  function svg(tag, attrs, text) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function niceStep(range) {
+    var base = [1, 2, 2.5, 5], mag = Math.pow(10, Math.floor(Math.log(range / 3) / Math.LN10) - 1);
+    for (var e = 0; e < 8; e++) for (var i = 0; i < base.length; i++) {
+      var s = base[i] * mag * Math.pow(10, e);
+      if (range / s <= 3.0001) return s;
+    }
+    return range;
+  }
+  function tickLabel(v, step) {
+    var r = Math.round(v / step) * step;
+    if (Math.abs(r) < step / 1000) return "0";
+    var dec = step < 0.01 ? 3 : 2;
+    return (r > 0 ? "+" : "") + r.toFixed(dec);
+  }
+
+  function drawChart(d) {
+    var host = E("res-svg-host"), wrap = E("res-chart-wrap"), empty = E("res-empty");
+    while (host.firstChild) host.removeChild(host.firstChild);
+    var s = d.series, n = s.length;
+    wrap.hidden = n === 0; empty.hidden = n !== 0;
+    if (!n) return;
+    var W = Math.max(280, Math.round(host.clientWidth || 580)), H = 220, L = 52, R = 18, T = 30, B = 34;
+    lastW = W;
+    var lo = Math.min(0, Math.min.apply(null, s)), hi = Math.max(0, Math.max.apply(null, s));
+    if (hi - lo < 0.04) hi = lo + 0.04;
+    var step = niceStep(hi - lo);
+    lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+    var y = function (v) { return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var x0 = L + 16, x1 = W - R - 16;
+    var x = function (i) { return n === 1 ? (L + W - R) / 2 : x0 + i * (x1 - x0) / (n - 1); };
+    var root = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img", "aria-labelledby": "res-svg-t res-svg-d", focusable: "false" });
+    root.appendChild(svg("title", { id: "res-svg-t" }, "Cumulative growth by day"));
+    root.appendChild(svg("desc", { id: "res-svg-d" }, "Line chart of the running total in percent, added, not compounded. " +
+      (n === 1 ? "One day counted: " + pct(s[0]) + "." : "From " + pct(s[0]) + " on day 1 to " + pct(s[n - 1]) + " on day " + n + ".") + " The same numbers are in the table beside the chart."));
+    for (var v = lo, k = 0; v <= hi + step / 1000 && k < 12; v += step, k++) {
+      root.appendChild(svg("line", { "class": "gl", x1: L, x2: W - R, y1: y(v).toFixed(2), y2: y(v).toFixed(2) }));
+      root.appendChild(svg("text", { "class": "ax", x: L - 8, y: (y(v) + 4).toFixed(2), "text-anchor": "end" }, tickLabel(v, step)));
+    }
+    var pts = s.map(function (val, i) { return x(i).toFixed(2) + "," + y(val).toFixed(2); });
+    if (n > 1) root.appendChild(svg("polyline", { "class": "ln", points: pts.join(" ") }));
+    var allLabels = n <= 8 && (x1 - x0) / Math.max(1, n - 1) >= 44;
+    s.forEach(function (val, i) {
+      root.appendChild(svg("circle", { "class": "pt", cx: x(i).toFixed(2), cy: y(val).toFixed(2), r: n > 12 ? 2.5 : 4 }));
+      if (allLabels || i === n - 1) {
+        var below = allLabels && i > 0 && val < s[i - 1] && (i === n - 1 || val < s[i + 1]);
+        var ty = below ? y(val) + 19 : y(val) - 11;
+        root.appendChild(svg("text", { x: x(i).toFixed(2), y: Math.max(12, Math.min(H - B - 4, ty)).toFixed(2), "text-anchor": i === n - 1 && n > 1 ? "end" : "middle" }, pct(val)));
+      }
+    });
+    var every = Math.max(1, Math.ceil(56 / (n === 1 ? 56 : (x1 - x0) / (n - 1))));
+    s.forEach(function (val, i) {
+      if (i % every === 0 || i === n - 1) {
+        if (i !== n - 1 && n - 1 - i < every) return;
+        root.appendChild(svg("text", { "class": "xl", x: x(i).toFixed(2), y: H - 8, "text-anchor": "middle" }, "Day " + (i + 1)));
+      }
+    });
+    host.appendChild(root);
+  }
+
+  function render(d, live) {
+    data = d;
+    E("scalper-card").setAttribute("data-source", live ? "live" : "sample");
+    E("res-sample").hidden = !!live;
+    E("t-days").textContent = String(d.days_counted);
+    E("t-trades").textContent = String(d.trades);
+    E("t-wins").textContent = String(d.wins);
+    E("t-losses").textContent = String(d.losses);
+    E("t-growth").textContent = pct(d.growth_pct) + "%";
+    var tb = E("res-tbody");
+    while (tb.firstChild) tb.removeChild(tb.firstChild);
+    d.series.forEach(function (val, i) {
+      var tr = document.createElement("tr"), a = document.createElement("td"), b = document.createElement("td");
+      a.textContent = "Day " + (i + 1); b.textContent = pct(val); b.className = "n";
+      tr.appendChild(a); tr.appendChild(b); tb.appendChild(tr);
+    });
+    drawChart(d);
+    var lt = E("res-latest");
+    if (d.latest) lt.textContent = "Latest day: " + dayLabel(d.latest.day) + ", " + pct(d.latest.growth_pct) + "%, " + plural(d.latest.trades, "trade");
+    else lt.textContent = "Latest day: none yet";
+    var ex = E("res-excl");
+    if (d.excluded.length) { ex.textContent = plural(d.excluded.length, "day") + " excluded from these totals."; ex.hidden = false; }
+    else { ex.textContent = ""; ex.hidden = true; }
+  }
+
+  render(SAMPLE, false);
+  var rt = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () {
+      var w = Math.round(E("res-svg-host").clientWidth || 0);
+      if (w && w !== lastW) drawChart(data);
+    }, 120);
+  });
+
+  var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+  fetch(URL_, ctl ? { cache: "no-store", signal: ctl.signal } : { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+    .then(function (d) { clearTimeout(timer); if (!okTotals(d)) throw new Error("shape"); render(d, true); })
+    .catch(function () { clearTimeout(timer); /* silent: the sample and its label stay */ });
+})();
+} catch (e) { /* the static sample card stays */ }
+</script>
+</body>
+</html>
