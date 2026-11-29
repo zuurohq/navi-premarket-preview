@@ -110,6 +110,9 @@ nav.top .wrap{display:flex;align-items:center;gap:20px;height:56px}
 .phone .hdr{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;border-bottom:1px solid #1d2a38;margin-bottom:12px}
 .phone .av{width:32px;height:32px;border-radius:50%;background:#2B5278;display:grid;place-items:center;font-weight:700;font-size:13px}
 .phone .hdr small{display:block;color:var(--tg-dim);font-size:11px}
+.samp{font-size:12px;color:var(--tg-dim);padding:0 6px 8px}
+.sd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.sd.y{background:#f5c542}.sd.g{background:#34d399}
+.mob{display:none}
 .bubble{background:var(--tg-bubble);border-radius:14px 14px 14px 4px;padding:10px 12px;position:relative}
 .bubble .hs{border-radius:6px;padding:12px 6px;margin:0 -6px;min-height:44px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:left;display:block;width:calc(100% + 12px)}
 .bubble .hs:hover,.bubble .hs.on{background:rgba(52,211,153,.16);outline:1px solid rgba(52,211,153,.5)}
@@ -189,6 +192,7 @@ main:focus{outline:none}
 
 .mnav{display:none}
 @media (max-width:720px){
+ .dsk{display:none}.mob{display:inline}
  .links{display:none}
  nav.top .wrap{gap:8px}
  .mnav{display:block;position:relative;margin-left:auto;margin-right:4px}
@@ -268,7 +272,7 @@ main:focus{outline:none}
 <main id="top" tabindex="-1">
 <section class="first hero">
   <div class="wrap">
-    <div class="chips-row"><span class="chip"><b>Private beta</b> Educational only, not financial advice</span><span class="chip"><b>Sample data</b> Not live</span></div>
+    <div class="chips-row"><span class="chip"><b>Private beta</b> Educational only, not advice</span><span class="chip"><b>Sample data</b> Not live</span></div>
     <h1>Premarket noise in.<br><span class="acc">Clear levels out.</span></h1>
     <p class="lede" style="margin-top:22px">For gap traders: dozens of gappers, one hour to the bell. NAVI's rules pick the names, Claude and Codex each check the catalyst, and every 30 minutes Telegram flags new breakouts with levels and a stop reference.</p>
     <div class="cta-row"><a class="btn join" href="#">Invites soon</a><a class="btn ghost" href="#day">See how it works</a></div>
@@ -282,7 +286,7 @@ main:focus{outline:none}
 
 <section id="day">
   <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">01 · Your day</span><h2>Your morning, mapped</h2><p class="lede">Weekdays, Eastern Time. Tap a moment to see what arrives and why it matters.</p></div>
+    <div class="sec-head reveal"><span class="eyebrow">01 · Your day</span><h2>Your morning, mapped</h2><p class="lede">Weekdays, Eastern Time. Five moments, and what arrives at each.</p></div>
     <div class="card reveal">
       <div class="tl" role="tablist" aria-label="Day timeline" id="tl">
         <button role="tab" aria-selected="true" data-i="0"><i></i><b>8:30</b>Scan</button>
@@ -317,7 +321,8 @@ main:focus{outline:none}
 <section id="alert">
   <div class="wrap">
     <div class="sec-head reveal"><span class="eyebrow">03 · The Telegram alerts</span><h2>Read a trigger in ten seconds</h2>
-      <p class="lede">Tap any line in the message to see what it means. Scans run every 30 minutes, so an alert is never instant. The data below is sample data, not a live signal.</p>
+      <p class="lede">Scans run every 30 minutes, so an alert is never instant. The message below is sample data, not a live signal.</p>
+      <p class="muted small" style="margin-top:8px">Tap any line in the message to see what it means.</p>
       <p class="muted small" style="margin-top:12px"><b>Ready list:</b> names that pass the NAVI screen after 9:30. <b>Trigger:</b> a ready name breaks above its levels on a scan. <b>1R:</b> the distance from the alert price to the stop reference.</p></div>
     <div class="tabs reveal" role="tablist" aria-label="Alert type" id="atabs">
       <button class="tab" role="tab" aria-selected="true" data-a="hit">NAVI Trigger</button>
@@ -327,6 +332,7 @@ main:focus{outline:none}
     <div class="stage reveal">
       <div class="phone" aria-label="Sample Telegram message">
         <div class="hdr"><div class="av">N</div><div><b>NAVI Trader Agent</b><small>bot</small></div></div>
+        <div class="samp">Sample data, not a live signal</div>
         <div class="bubble" id="bubble"></div>
       </div>
       <div class="explain card" id="explain" aria-live="polite"></div>
@@ -336,8 +342,8 @@ main:focus{outline:none}
       <span class="tag">TRY IT</span><h3 style="display:inline">Stop and R calculator</h3>
       <p class="muted small" style="margin-top:8px">Enter an entry and a stop. The distance between them is 1R, one unit of risk. This is arithmetic for learning, not a trade plan.</p>
       <div class="calc">
-        <label class="f">Entry price<input id="c_px" inputmode="decimal" value="98.20"></label>
-        <label class="f">Stop price<input id="c_stop" inputmode="decimal" value="94.80"></label>
+        <label class="f"><span class="dsk">Entry price (sample)</span><span class="mob">Entry (sample)</span><input id="c_px" inputmode="decimal" value="98.20"></label>
+        <label class="f"><span class="dsk">Stop price (sample)</span><span class="mob">Stop (sample)</span><input id="c_stop" inputmode="decimal" value="94.80"></label>
       </div>
       <div class="out" id="c_out"></div>
       <div class="bar" id="c_bar" aria-hidden="true"></div>
@@ -498,12 +504,12 @@ var JOIN_URL="";
 
 /* timeline */
 var TL=[
- ["8:30 ET · Premarket scan","NAVI collects today's gappers: stocks trading well above yesterday's close before the open. The list refreshes every 30 minutes.","You get a Telegram message with the gappers list the first time, then only what changed (a silent no-change line when nothing did). The NAVI ready list starts filling after the 9:30 open.","Note which gaps come with a real catalyst and which look thin."],
- ["~9:00 ET · The report","Two AI analyst models read the same data independently. NAVI merges them, checks the report against the data, and emails it to you.","An email titled NAVI Trader Agent | AI Premarket Report plus the date, as a clean page you can tap through.","Read the Summary first, then the Day Trading Watchlist. Skim Skips and Traps so you know what to avoid."],
+ ["8:30 ET · Premarket scan","NAVI collects today's gappers: stocks trading well above yesterday's close before the open. The list refreshes every 30 minutes.","You get a Telegram message with the gappers list the first time, then only what changed (a silent no-change line when nothing did). The NAVI ready list starts filling after the 9:30 open.","Note which gaps come with a real catalyst and which look thin.","NAVI collects today's gappers, the stocks trading well above yesterday's close."],
+ ["~9:00 ET · The report","Two AI analyst models read the same data independently. NAVI merges them and emails you the report.","An email titled NAVI Trader Agent | AI Premarket Report plus the date, as a clean page you can tap through.","Read the Summary first, then the Day Trading Watchlist. Skim Skips and Traps so you know what to avoid."],
  ["10:05 ET · First trigger scan","NAVI watches only the names on the ready list and checks the backdrop: whether SPY and QQQ are above yesterday's close.","A short silent message the first time: live, no triggers yet, and the backdrop result.","If the backdrop shows FAIL, no triggers are sent that day. A short ready list means a quiet morning. Both are information, not predictions."],
- ["Every 30 minutes","Scans repeat through the session. A name already reported is not repeated. A trigger scan with nothing new sends nothing.","A NAVI Trigger message when a new ready name breaks out. Ready-list changes arrive as short updates until 14:00.","A trigger means the rules fired. It does not mean the trade will work."],
- ["14:35 ET · Last scan","The last trigger scan of the day. It uses the final ready list.","Usually nothing. If a scan cannot run, you get one short notice.","Use the quiet time to review what fired today and what you learned."]];
-function tl(i){$$("#tl button").forEach(function(b,j){b.setAttribute("aria-selected",j===i)});var d=TL[i];$("#tlbody").innerHTML="<h3>"+esc(d[0])+"</h3><dl class='kv'><dt>What happens</dt><dd>"+esc(d[1])+"</dd><dt>You receive</dt><dd>"+esc(d[2])+"</dd><dt>How to study it</dt><dd>"+esc(d[3])+"</dd></dl>"}
+ ["Every 30 minutes","Scans repeat through the session. A name already reported is not repeated. A trigger scan with nothing new sends nothing.","A NAVI Trigger message when a new ready name breaks out. Ready-list changes arrive as short updates until 14:00.","A trigger means the rules fired. It does not mean the trade will work.","A name already reported is not repeated, and a scan with nothing new sends nothing."],
+ ["14:35 ET · Last scan","The last trigger scan of the day, on the final ready list. Usually nothing arrives.","Usually nothing. If a scan cannot run, you get one short notice.","Use the quiet time to review what fired today and what you learned.","The last trigger scan of the day, on the final ready list."]];
+function tl(i){$$("#tl button").forEach(function(b,j){b.setAttribute("aria-selected",j===i)});var d=TL[i];$("#tlbody").innerHTML="<h3>"+esc(d[0])+"</h3><dl class='kv'><dt>What happens</dt><dd>"+(d[4]?"<span class='dsk'>"+esc(d[1])+"</span><span class='mob'>"+esc(d[4])+"</span>":esc(d[1]))+"</dd><dt>You receive</dt><dd>"+esc(d[2])+"</dd><dt>How to study it</dt><dd>"+esc(d[3])+"</dd></dl>"}
 $$("#tl button").forEach(function(b){b.addEventListener("click",function(){tl(+b.dataset.i)})});tl(0);
 
 /* report anatomy */
@@ -528,7 +534,7 @@ var AL={
   '<button class="hs" data-k="1"><b>FROG</b> $98.20 · Earnings · RVOL 2.9</button>'+
   '<button class="hs" data-k="2">Above PMH <code>96.00</code> and prior high <code>84.65</code>, above SMA200 <code>72.32</code></button>'+
   '<button class="hs" data-k="3">Stop <code>94.80</code> · Risk <code>$3.40</code> (1R) · +1R <code>101.60</code> · +2R <code>105.00</code></button><br>'+
-  '<button class="hs" data-k="4">AI check: 🟡 (Claude 🟢, Codex Medium)</button><br><button class="hs" data-k="6">Backdrop: PASS</button>'+
+  '<button class="hs" data-k="4">AI check: <span class="sd y" aria-hidden="true"></span>caveat (Claude <span class="sd g" aria-hidden="true"></span>agrees, Codex Medium)</button><br><button class="hs" data-k="6">Backdrop: PASS</button>'+
   '<div class="btns" data-k="5"><span>FROG chart</span><span>Headline</span></div><div class="time">10:35</div>'},
   notes:[["Header","The scan found a breakout. The time is when the scan ran, in Eastern Time.","Check the time. Scans run every 30 minutes, so price may have moved since."],
    ["Name, price, catalyst, RVOL","Ticker and price at the scan, a one-word catalyst tag, and relative volume versus normal.","Is the catalyst real? High RVOL means unusual interest, not direction."],
@@ -569,7 +575,7 @@ function calc(){var px=num("#c_px"),stop=num("#c_stop"),o=$("#c_out"),n=$("#c_no
  o.innerHTML=[["Stop",stop],["Risk per share (1R)",r],["+1R",px+r],["+2R",px+2*r]].map(function(x){return "<div><span>"+esc(x[0])+"</span><b>"+x[1].toFixed(2)+"</b></div>"}).join("");
  var lo=stop-r*.15,hi=px+2*r+r*.15,p=function(v){return((v-lo)/(hi-lo)*100)+"%"};
  bar.innerHTML="<div class='track'></div><div class='m stop' style='left:"+p(stop)+"'>STOP</div><div class='m ent' style='left:"+p(px)+"'>ENTRY</div><div class='m t' style='left:"+p(px+r)+"'>+1R</div><div class='m t' style='left:"+p(px+2*r)+"'>+2R</div>";
- n.textContent="Reference math only. A real fill can differ from the alert price, and prices can gap through a stop. Not a recommendation."}
+ n.textContent="Sample data. Reference math only. A real fill can differ from the alert price, and prices can gap through a stop. Not a recommendation."}
 ["#c_px","#c_stop"].forEach(function(id){$(id).addEventListener("input",calc)});calc();
 
 /* quiz */
